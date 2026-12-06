@@ -1,0 +1,16 @@
+{
+  "configurations": [
+    {
+      "name": "NetGuard x64",
+      "includePath": [
+        "${workspaceFolder}/NetGuard_v1/**",
+        "C:/dev/vcpkg/installed/x64-windows/include"
+      ],
+      "defines": ["_DEBUG", "_CONSOLE", "_UNICODE", "UNICODE"],
+      "compilerPath": "C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/bin/HostX86/x64/CL.exe",
+      "cppStandard": "c++17",
+      "intelliSenseMode": "windows-msvc-x64"
+    }
+  ],
+  "version": 4
+}
