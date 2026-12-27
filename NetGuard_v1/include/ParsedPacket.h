@@ -6,18 +6,22 @@
 #include <functional>
 #include "Layers.h"
 
-using LayerFactory = std::function<std::unique_ptr<Layer>(const uint8_t*)>;
+using LayerFactory = std::function<std::unique_ptr<Layer>(const uint8_t *)>;
 
-class ParsedPacket {
+class ParsedPacket
+{
 public:
-	const uint8_t* m_RawData;
+	const uint8_t *m_RawData;
 	std::vector<std::unique_ptr<Layer>> layers;
-	std::vector<int> protocolLayers;
+	std::vector<double> protocolLayers;
 	size_t m_PacketSize;
 
-	ParsedPacket(const uint8_t* rawData, size_t packetSize);
+	ParsedPacket(const uint8_t *rawData, size_t packetSize);
 
+	void printRaw();
 	void printPacket();
+	void shorthandPacket();
+
 private:
 	void parse();
 	int correctPort(int p1, int p2);
