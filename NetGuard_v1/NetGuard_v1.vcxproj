@@ -132,16 +132,11 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="src\Layers.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\onPacketArrives.cpp" />
-    <ClCompile Include="src\ParsedPacket.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="include\Layers.h" />
     <ClInclude Include="include\onPacketArrives.h" />
-    <ClInclude Include="include\ParsedPacket.h" />
-    <ClInclude Include="include\ProtocolFields.h" />
   </ItemGroup>
   <PropertyGroup Condition="'$(Platform)'=='x64'">
     <IntDir>$(ProjectDir)x64 (intermediate)\$(Configuration)\</IntDir>

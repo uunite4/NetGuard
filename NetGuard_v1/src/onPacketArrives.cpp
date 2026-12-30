@@ -4,8 +4,6 @@
 
 #include "pcapplusplus/Packet.h"
 
-#include "ParsedPacket.h"
-
 void printPacket(pcpp::Packet *pkt);
 std::string protocolToString(pcpp::ProtocolType proto);
 
@@ -16,19 +14,9 @@ void onPacketArrives(pcpp::RawPacket *rawPacket, pcpp::PcapLiveDevice *dev, void
     const uint8_t *rawDataPointer = rawPacket->getRawData(); // this is a pointer to the first byte of the raw packet.
     const size_t packetLength = rawPacket->getRawDataLen();  // the size of the raw packet in bytes.
 
-    // MIXED PARSER
-    ParsedPacket parsedPacket(rawDataPointer, packetLength);
-
-    if (parsedPacket.successful)
-    {
-        parsedPacket.shorthandPacket();
-        std::cout << std::endl;
-    }
-    else
-    {
-        pcpp::Packet parsedPacket(rawPacket);
-        printPacket(&parsedPacket);
-    }
+    // PRASE
+    pcpp::Packet parsedPacket(rawPacket);
+    printPacket(&parsedPacket);
 
     // PRINTING OUT RAW BYTES
 
@@ -57,7 +45,6 @@ void printPacket(pcpp::Packet *pkt)
     if (pkt == nullptr)
         return;
 
-    std::cout << "[ PCAP ] : ";
     for (pcpp::Layer *curLayer = pkt->getFirstLayer(); curLayer != nullptr; curLayer = curLayer->getNextLayer())
     {
         pcpp::ProtocolType proto = curLayer->getProtocol();
