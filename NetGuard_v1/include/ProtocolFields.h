@@ -57,6 +57,19 @@ struct UDPFields
     uint16_t checkSum;
 };
 
+struct TCPFields
+{
+    uint16_t srcPort;
+    uint16_t dstPort;
+    uint32_t seqNum;
+    uint32_t ackNum;
+    uint8_t headerLen; // read only upper 4 bits
+    uint8_t flags;     // lower 6 bits
+    uint16_t winSize;
+    uint16_t checksum;
+    uint16_t urgentPtr;
+};
+
 struct DNSHeaderFields
 {
     uint16_t transactionID;

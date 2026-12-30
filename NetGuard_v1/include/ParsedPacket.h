@@ -16,6 +16,8 @@ public:
 	std::vector<double> protocolLayers;
 	size_t m_PacketSize;
 
+	bool successful;
+
 	ParsedPacket(const uint8_t *rawData, size_t packetSize);
 
 	void printRaw();

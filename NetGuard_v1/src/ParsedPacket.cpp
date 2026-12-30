@@ -9,6 +9,7 @@ ParsedPacket::ParsedPacket(const uint8_t *rawData, size_t packetSize)
 {
 	m_RawData = rawData;
 	m_PacketSize = packetSize;
+	successful = true;
 
 	// halfNetMap
 	halfNetMap["ICMP"] = [](const uint8_t *data)
@@ -30,6 +31,10 @@ ParsedPacket::ParsedPacket(const uint8_t *rawData, size_t packetSize)
 	transportMap["UDP"] = [](const uint8_t *data)
 	{
 		return std::make_unique<UDPLayer>(data);
+	};
+	transportMap["TCP"] = [](const uint8_t *data)
+	{
+		return std::make_unique<TCPLayer>(data);
 	};
 
 	// applicationMap
@@ -57,12 +62,9 @@ void ParsedPacket::parse()
 
 	protocolLayers.push_back(2); // Ethernet Layer is 2
 
-	std::cout << "ETH COMPELETE" << std::endl;
-
 	// 1.5. VLAN Loop (Layer 2.5)
 	while (nextProtocol == "802.1Q VLAN" || nextProtocol == "QinQ VLAN")
 	{
-		std::cout << "VLANS IDENTIFIED" << std::endl;
 
 		auto vlanLayer = std::make_unique<VLANLayer>(m_RawData + currentOffset, nextProtocol);
 		currentOffset += vlanLayer->getLayerLength();
@@ -73,13 +75,18 @@ void ParsedPacket::parse()
 		protocolLayers.push_back(2.5); // VLAN Layer is 2.5
 	}
 
-	std::cout << "VLANS COMPELETE" << std::endl;
-
 	// 2. Network Layer
 	if (nextProtocol == "ARP")
 		arpstop = true;
 
-	auto netLayer = netMap.at(nextProtocol)(m_RawData + currentOffset);
+	const auto netIt = netMap.find(nextProtocol);
+	if (netIt == netMap.end())
+	{
+		successful = false;
+		return;
+	}
+
+	auto netLayer = netIt->second(m_RawData + currentOffset);
 	currentOffset += netLayer->getLayerLength();
 
 	if (arpstop)
@@ -94,13 +101,10 @@ void ParsedPacket::parse()
 
 	protocolLayers.push_back(3); // Network Layer is 3
 
-	std::cout << "IP COMPELETE" << std::endl;
-
 	// 2.5 ICMP & ARP & Encapsulated IP (Layer 3.5)
 
 	if (nextProtocol == "ICMP" || nextProtocol == "IGMP")
 	{
-		std::cout << "3.5 IDENTIFIED" << std::endl;
 
 		auto halfNetLayer = halfNetMap.at(nextProtocol)(m_RawData + currentOffset);
 		currentOffset += halfNetLayer->getLayerLength();
@@ -128,7 +132,6 @@ void ParsedPacket::parse()
 	layers.push_back(std::move(transportLayer));
 
 	int appPort = correctPort(appPort1, appPort2);
-	std::cout << appPort << std::endl;
 
 	protocolLayers.push_back(4); // Transport Layer is 4
 
@@ -136,11 +139,19 @@ void ParsedPacket::parse()
 	{
 		// No dedicated port, probably just raw data
 		size_t remainingBytes = m_PacketSize - currentOffset;
+		if (remainingBytes == 0)
+			return;
 		auto dataLayer = std::make_unique<DataLayer>(m_RawData + currentOffset, remainingBytes);
 		layers.push_back(std::move(dataLayer));
 
 		protocolLayers.push_back(0); // Data Layer is 0
 
+		return;
+	}
+
+	if (appPort != 53)
+	{
+		successful = false;
 		return;
 	}
 

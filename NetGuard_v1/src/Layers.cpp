@@ -113,7 +113,14 @@ void VLANLayer::parse()
     vlanID = TCI_Nthos & 0x0FFF;
 
     int etherTypeInt = ntohs(fields->etherType);
-    EtherType = parseHelper::EtherTypeMap.find(etherTypeInt)->second;
+
+    const auto it = parseHelper::EtherTypeMap.find(etherTypeInt);
+    if (it == parseHelper::EtherTypeMap.end())
+    {
+        EtherType = "Unknown";
+        return;
+    }
+    EtherType = it->second;
 }
 
 size_t VLANLayer::getLayerLength() const
@@ -452,12 +459,93 @@ std::string UDPLayer::printLayer()
     return stream.str();
 }
 
+// TCP LAYER
+TCPLayer::TCPLayer(const uint8_t *rawData) : Layer(rawData)
+{
+    layerName = "TCP";
+    fields = reinterpret_cast<const TCPFields *>(m_RawData);
+    parse();
+}
+
+void TCPLayer::parse()
+{
+    // PORTS
+    srcPort = ntohs(fields->srcPort);
+    dstPort = ntohs(fields->dstPort);
+
+    // Numbers
+    seqNum = ntohs(fields->seqNum);
+    ackNum = ntohs(fields->ackNum);
+
+    len = (fields->headerLen >> 4) * 4;
+
+    if (len < 20)
+        throw std::runtime_error("Invalid IPv4 IHL: " + std::to_string(len) + " bytes");
+    if (len > 20)
+        tcpOptions = true;
+
+    // FLAGS
+    flags = "";
+    // 0000 0001 - FIN
+    // 0000 0010 - SYN
+    // 0000 0100 - RST
+    // 0000 1000 - PSH
+    // 0001 0000 - ACK
+    // 0010 0000 - URG
+
+    std::unordered_map<int, std::string> flagmap = {
+        {0x01, "FIN"},
+        {0x02, "SYN"},
+        {0x04, "RST"},
+        {0x08, "PSH"},
+        {0x10, "ACK"},
+        {0x20, "URG"},
+        {0x40, "ECE"},
+        {0x80, "CWR"}};
+
+    for (auto &[mask, name] : flagmap)
+    {
+        if (fields->flags & mask)
+        {
+            if (!flags.empty())
+                flags += ", ";
+            flags += name;
+        }
+    }
+
+    checksum = ntohs(fields->checksum);
+
+    urgentPtr = ntohs(fields->urgentPtr);
+
+    if (tcpOptions)
+    {
+        optionsLength = len - 20;                    // IHL includes the base header length of 20 bytes
+        optionsData = m_RawData + sizeof(TCPFields); // point to the start of the options data
+    }
+}
+
+size_t TCPLayer::getLayerLength() const
+{
+    return len;
+}
+
+std::string TCPLayer::printLayer()
+{
+    std::ostringstream stream;
+    stream << "TCP Layer:\n";
+    stream << "- Destination PORT: " << dstPort << "\n";
+    stream << "- Source PORT: " << srcPort << "\n";
+    stream << "- Sequance Number: " << seqNum << "\n";
+    stream << "- Acknowledgment Number: " << ackNum << "\n";
+    stream << "- Flags: " << flags << "\n";
+    return stream.str();
+}
+
 // DNS LAYER
 
 DNSLayer::DNSLayer(const uint8_t *rawData) : Layer(rawData)
 {
     layerName = "DNS";
-    std::cout << "DNS Layer Constructor Called" << std::endl;
     fields = reinterpret_cast<const DNSHeaderFields *>(m_RawData);
     parse();
 }
@@ -525,9 +613,6 @@ void DNSLayer::parse()
 
     int offset = sizeof(DNSHeaderFields);
 
-    std::cout << "DNS Header Finished " << std::endl;
-    std::cout << "TID: " << tID << std::endl;
-
     // QUERIES
     if (questionCount > 0)
     {
@@ -538,7 +623,6 @@ void DNSLayer::parse()
             offset += query.getQueryLength();
         }
     }
-    std::cout << "DNS Queries Finished " << std::endl;
 
     // ANSWERS
     if (answerRRs > 0)

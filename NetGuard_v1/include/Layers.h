@@ -184,6 +184,33 @@ public:
     std::string printLayer() override;
 };
 
+class TCPLayer : public Layer
+{
+private:
+    const TCPFields *fields;
+
+public:
+    // fields
+    //   int srcPort; - WE ALREADY HAVE THAT IN LAYER
+    //   int dstPort; - WE ALREADY HAVE THAT IN LAYER
+    int seqNum;
+    int ackNum;
+    int len;
+    std::string flags;
+    int windowSize;
+    int checksum;
+    int urgentPtr;
+
+    bool tcpOptions;
+    size_t optionsLength;       // in bytes
+    const uint8_t *optionsData; // Pointer to the options data, if present
+
+    TCPLayer(const uint8_t *rawData);
+    void parse() override;
+    size_t getLayerLength() const override;
+    std::string printLayer() override;
+};
+
 class DNSQuery;          // Forward declaration for DNSQuery class
 class DNSResourceRecord; // Forward declaration for DNSResourceRecord class
 
