@@ -1,25 +1,29 @@
-# Visual Studio user-specific files and caches
+
+# VS Code
+# Keep .vscode/ tracked: it contains shared build and debug configurations.
+
+# Visual Studio
 .vs/
 *.suo
 *.user
 *.userosscache
 *.sln.docstates
+*.VC.db
+*.VC.VC.opendb
 
-# Build outputs
-x64/
-x86/
-Debug/
-Release/
-[Bb]in/
-[Oo]bj/
+# CMake / Ninja build output
+/build/
+/cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+build.ninja
+.ninja_deps
+.ninja_log
+compile_commands.json
+CMakeUserPresets.json
 
-# Intermediate build files
-NetGuard_v1/x64 (intermediate)/
-
-# Compiled binaries and debugging files
-*.exe
-*.dll
-*.lib
+# Compiled files (outside build directories)
 *.obj
 *.pdb
 *.ilk
@@ -29,10 +33,6 @@ NetGuard_v1/x64 (intermediate)/
 *.tlog
 *.lastbuildstate
 
-# Visual Studio generated files
-*.VC.db
-*.VC.VC.opendb
-
-# Windows-generated files
+# Windows
 Thumbs.db
 Desktop.ini

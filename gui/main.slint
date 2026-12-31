@@ -1,0 +1,27 @@
+
+import { Button, VerticalBox } from "std-widgets.slint";
+
+export component MainWindow inherits Window {
+    title: "NetGuard";
+    preferred-width: 900px;
+    preferred-height: 600px;
+
+    VerticalBox {
+        alignment: center;
+
+        Text {
+            text: "NetGuard";
+            font-size: 32px;
+            horizontal-alignment: center;
+        }
+
+        Text {
+            text: "Network monitoring made simple";
+            horizontal-alignment: center;
+        }
+
+        Button {
+            text: "Start Capture";
+        }
+    }
+}

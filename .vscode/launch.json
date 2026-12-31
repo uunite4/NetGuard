@@ -5,13 +5,13 @@
       "name": "NetGuard (Debug x64)",
       "type": "cppvsdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/x64/Debug/NetGuard_v1.exe",
+      "program": "${workspaceFolder}/build/NetGuard.exe",
       "args": [],
       "stopAtEntry": false,
-      "cwd": "${workspaceFolder}/x64/Debug",
+      "cwd": "${workspaceFolder}/build",
       "environment": [],
       "console": "externalTerminal",
-      "preLaunchTask": "Build NetGuard (Debug x64)"
+      "preLaunchTask": "Build NetGuard (CMake)"
     }
   ]
 }
